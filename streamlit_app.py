@@ -1,7 +1,6 @@
 """HealthKit Streamlit app: trends, period comparisons, and record exploration."""
 
 from datetime import timedelta
-from html import escape
 from pathlib import Path
 
 import altair as alt
@@ -13,25 +12,18 @@ from healthkit.io import load_apple, load_csv
 from healthkit.models import METRICS
 
 ROOT = Path(__file__).resolve().parent
-st.set_page_config(page_title="HealthKit · Personal health, in perspective", page_icon="◉", layout="wide")
+st.set_page_config(page_title="HealthKit", page_icon="◉", layout="wide")
 st.markdown("""<style>
-:root {--green:#245b49;--muted:#69776f;}
-.stApp{background:#f7f9f6;color:#22392e;font-family:'DM Sans',sans-serif}
-h1,h2,h3{font-family:'Manrope','DM Sans',sans-serif!important;letter-spacing:-.035em!important}
-[data-testid="stSidebar"]{background:#edf2ec;border-right:1px solid #dfe7df}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p{color:#52665b}
-.block-container{padding-top:2.4rem;max-width:1400px;padding-bottom:3rem}
-[data-testid="stMetric"]{background:white;border:1px solid #e4eae3;border-radius:16px;padding:21px 23px;min-height:124px}
-[data-testid="stMetricValue"]{font-family:'Manrope',sans-serif;font-weight:700;color:#245b49}
-[data-testid="stMetricLabel"]{color:#627166}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:.19em;text-transform:uppercase;color:#68806f;margin-bottom:12px}
-.hero-note{font-size:16px;color:#78857b;max-width:730px;line-height:1.7;margin-bottom:26px}
-.source-chip{display:inline-block;background:#e5eee3;border:1px solid #d9e4d7;border-radius:30px;padding:5px 12px;color:#44694e;font-size:12px}
-.section-note{font-size:13px;color:#758277;margin-top:-5px;margin-bottom:14px}
-.stButton>button,.stDownloadButton>button{border-radius:10px}
-.stTabs [data-baseweb="tab"]{font-weight:600}
-header[data-testid="stHeader"]{background:transparent}
-footer{visibility:hidden}
+[data-testid="stSidebar"] {background:#f4f6f5;border-right:1px solid #dce2df}
+.block-container {max-width:1240px;padding-bottom:3rem}
+h1,h2,h3 {letter-spacing:-.035em}
+[data-testid="stMetric"] {background:#fff;border:1px solid #dce2df;border-radius:10px;padding:.85rem 1rem}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;color:#193f32}
+.card-note {white-space:nowrap;font-size:.8rem;color:#52645b;margin:0 .15rem}
+.st-key-page [role="radiogroup"] {gap:.25rem;padding:.25rem;background:#edf1ef;border-radius:.65rem;width:fit-content}
+.st-key-page [role="radiogroup"] label {margin:0;padding:.35rem .8rem;border-radius:.45rem}
+.st-key-page label:has(input:checked) {background:white;box-shadow:0 1px 3px #1c362521}
+.st-key-page label:focus-within {outline:2px solid #245b49}
 </style>""", unsafe_allow_html=True)
 
 
@@ -64,10 +56,7 @@ def line_chart(frame, metric, rolling=True):
 
 
 with st.sidebar:
-    st.markdown("## ◉ HealthKit")
-    st.caption("A little clarity, every day.")
-    st.divider()
-    source = st.radio("Your data", ["Explore the sample", "Upload my data"], key="data_source")
+    source = st.radio("Data source", ["Explore the sample", "Upload my data"], key="data_source")
     dataset = None
     if source == "Explore the sample":
         try:
@@ -76,9 +65,10 @@ with st.sidebar:
             st.error(f"Sample unavailable: {exc}")
             st.info("Run python scripts/fetch_pmdata.py, then refresh.")
     else:
-        st.caption("Apple Health → profile → Export All Health Data. Choose your dates after import.")
+        st.caption("Apple Health → Profile → Export All Health Data.")
         file = st.file_uploader("Apple export or normalized CSV", type=["xml", "zip", "csv"])
-        preference = st.text_input("Preferred device source (optional)", help="Exact source name. Otherwise watch-named sources are preferred.")
+        with st.expander("Device settings"):
+            preference = st.text_input("Preferred device source (optional)", help="Exact source name. Otherwise watch-named sources are preferred.")
         if file is not None:
             try:
                 with st.spinner("Reading your records…"):
@@ -88,36 +78,28 @@ with st.sidebar:
                         dataset = load_apple(file.getvalue(), file.name, preference or None)
             except ValueError as exc:
                 st.error(str(exc))
-        st.caption("Uploads stay in this server session. They are not written to disk or sent to an AI service. Use only a server you trust.")
+        st.caption("Uploads are processed in server memory for this session.")
     if dataset is not None:
-        person = st.selectbox("Participant", dataset.subjects, key="participant")
+        person = dataset.subjects[0] if len(dataset.subjects) == 1 else st.selectbox("Participant", dataset.subjects, key="participant")
         earliest, latest = dataset.span(person)
-        dates = st.date_input("Date range", (max(earliest, latest - timedelta(days=29)), latest),
-                              min_value=earliest, max_value=latest, key="date_range")
-    st.divider()
-    page = st.radio("Explore", ["Overview", "Compare periods", "Records & quality"], key="page")
-    st.divider()
-    st.caption("SI 507 · Tangxuan Zeng")
-    st.caption("Descriptive wearable data exploration. Device estimates and observed changes are not diagnoses.")
-
+st.title("HealthKit")
 if dataset is None:
-    st.markdown('<div class="eyebrow">WELCOME TO HEALTHKIT</div>', unsafe_allow_html=True)
-    st.title("Your health, in perspective.")
-    st.info("Choose the public sample or upload an Apple Health export to begin.")
+    st.info("Select a file under Upload my data to open your dashboard.")
     st.stop()
-if len(dates) != 2:
-    st.info("Choose both a start and end date in the sidebar.")
-    st.stop()
-start, end = dates
+
+page = st.radio("View", ["Overview", "Compare periods", "Records & quality"], horizontal=True,
+                label_visibility="collapsed", key="page")
+st.text(f"{dataset.name} · {person}")
+start, end = max(earliest, latest - timedelta(days=29)), latest
+if page != "Compare periods":
+    dates = st.sidebar.date_input("Date range", (start, end), min_value=earliest,
+                                  max_value=latest, key="date_range")
+    if len(dates) != 2:
+        st.info("Select an end date to see records.")
+        st.stop()
+    start, end = dates
 metrics = dataset.metrics(person)
 frame = daily_table(dataset, person, start, end)
-st.markdown(f'<div class="eyebrow">PERSONAL HEALTH JOURNAL / {page.upper()}</div>', unsafe_allow_html=True)
-titles = {"Overview": "Your health, in perspective.", "Compare periods": "See what has changed.",
-          "Records & quality": "Know the story behind the numbers."}
-st.title(titles[page])
-st.markdown('<div class="hero-note">A calm place to explore your everyday patterns. Start with a trend, compare two periods, and keep the missing pieces in view.</div>', unsafe_allow_html=True)
-st.markdown(f'<span class="source-chip">{escape(dataset.name)} · {escape(person)} · {start:%b %d} – {end:%b %d, %Y}</span>', unsafe_allow_html=True)
-st.write("")
 
 if page == "Overview":
     core = [m for m in ["steps", "sleep_hours", "resting_hr", "active_minutes", "weight", "heart_rate"] if m in metrics][:4]
@@ -126,51 +108,46 @@ if page == "Overview":
         value = "—" if stats.mean is None else f"{stats.mean:,.0f}" if metric == "steps" else f"{stats.mean:,.1f}"
         with column:
             st.metric(METRICS[metric][0], value + (" " + METRICS[metric][1] if metric != "steps" else ""))
-            st.caption(f"Observed-day mean · {stats.count}/{stats.calendar_days} days")
+            st.markdown(f'<p class="card-note">Avg · {stats.count}/{stats.calendar_days} days</p>', unsafe_allow_html=True)
     st.write("")
     left, right = st.columns([2.2, 1], gap="large")
     with left:
-        st.subheader("A closer look")
+        st.subheader("Daily trend")
         metric = st.selectbox("Metric", metrics, format_func=lambda m: METRICS[m][0], key="overview_metric")
-        smooth = st.toggle("Show 7-day mean", value=True)
+        smooth = st.toggle("7-day average", value=True)
         st.altair_chart(line_chart(frame, metric, smooth), use_container_width=True)
-        st.caption("The moving average uses calendar days and requires 3 observations. Missing daily observations appear as gaps.")
     with right:
-        st.subheader("In this window")
+        st.subheader("Selected metric")
         index = dataset.indexes[(person, metric)]
         stats = index.query(start, end)
         st.metric("Days with a record", f"{stats.coverage:.0%}")
-        st.caption("Coverage describes recorded days, not device wear time.")
         ranking = unusual_days(index, start, end)
         if ranking:
             top = ranking[0]
-            st.markdown("**Largest change from recent history**")
+            st.markdown("**Largest change**")
             st.write(f"{top['Date']:%B %d}: {top['Value']:,.1f} {METRICS[metric][1]}")
-            st.caption(f"Prior 14-day median: {top['Prior median']:,.1f}. Based on {top['Baseline days']} earlier observations. This is a relative change, not a medical alert.")
+            st.caption(f"Baseline median {top['Prior median']:,.1f} · {top['Baseline days']} recorded days")
         else:
             st.info("At least 7 earlier observations within 14 days are needed to rank changes.")
         st.download_button("Download summary", "\n".join(summary_lines(dataset, person, start, end)),
                            "healthkit_summary.txt", "text/plain")
-    st.subheader("Patterns together")
-    st.caption("Select two measures to see their relationship on days when both were recorded.")
     if len(metrics) > 1:
-        a, b = st.columns(2)
-        x = a.selectbox("First measure", metrics, format_func=lambda m: METRICS[m][0], key="x")
-        y = b.selectbox("Second measure", metrics, index=1, format_func=lambda m: METRICS[m][0], key="y")
-        if x != y:
-            pairs = frame[[x, y]].dropna().reset_index()
-            st.altair_chart(alt.Chart(pairs).mark_circle(size=65, color="#587f63", opacity=.7).encode(
-                x=alt.X(f"{x}:Q", title=f"{METRICS[x][0]} ({METRICS[x][1]})", scale=alt.Scale(zero=False)),
-                y=alt.Y(f"{y}:Q", title=f"{METRICS[y][0]} ({METRICS[y][1]})", scale=alt.Scale(zero=False)),
-                tooltip=["date:T", alt.Tooltip(f"{x}:Q", format=".2f"), alt.Tooltip(f"{y}:Q", format=".2f")],
-            ).properties(height=230).configure_view(stroke=None), use_container_width=True)
-            st.caption(f"{len(pairs)} paired days. This view shows association, not cause or clinical risk.")
-        else:
-            st.info("Choose two different measures.")
+        with st.expander("Compare two metrics"):
+            a, b = st.columns(2)
+            x = a.selectbox("First measure", metrics, format_func=lambda m: METRICS[m][0], key="x")
+            y = b.selectbox("Second measure", metrics, index=1, format_func=lambda m: METRICS[m][0], key="y")
+            if x != y:
+                pairs = frame[[x, y]].dropna().reset_index()
+                st.altair_chart(alt.Chart(pairs).mark_circle(size=65, color="#587f63", opacity=.7).encode(
+                    x=alt.X(f"{x}:Q", title=f"{METRICS[x][0]} ({METRICS[x][1]})", scale=alt.Scale(zero=False)),
+                    y=alt.Y(f"{y}:Q", title=f"{METRICS[y][0]} ({METRICS[y][1]})", scale=alt.Scale(zero=False)),
+                    tooltip=["date:T", alt.Tooltip(f"{x}:Q", format=".2f"), alt.Tooltip(f"{y}:Q", format=".2f")],
+                ).properties(height=230).configure_view(stroke=None), use_container_width=True)
+                st.caption(f"{len(pairs)} paired days")
+            else:
+                st.info("Choose two different measures.")
 
 elif page == "Compare periods":
-    st.subheader("Two windows, one clear comparison")
-    st.caption("Choose any two periods within this participant's record. Unequal coverage is shown explicitly.")
     midpoint = start + timedelta(days=max(0, (end - start).days // 2))
     col_a, col_b = st.columns(2)
     period_a = col_a.date_input("Period A", (start, midpoint), min_value=earliest, max_value=latest, key="period_a")
@@ -185,7 +162,7 @@ elif page == "Compare periods":
         a, b = idx.query(*period_a), idx.query(*period_b)
         if a.mean is not None and b.mean is not None:
             delta = b.mean - a.mean
-            st.info(f"{METRICS[metric][0]} changed by {delta:+,.2f} {METRICS[metric][1]} in observed-day mean. A: {a.count} observed days. B: {b.count} observed days.")
+            st.info(f"{METRICS[metric][0]} changed by {delta:+,.2f} {METRICS[metric][1]} · A {a.count} days / B {b.count} days")
             values = pd.DataFrame({"Period": ["A", "B"], "Observed-day mean": [a.mean, b.mean]})
             st.altair_chart(alt.Chart(values).mark_bar(cornerRadiusTopLeft=7, cornerRadiusTopRight=7, size=90).encode(
                 x="Period:N", y=alt.Y("Observed-day mean:Q", title=METRICS[metric][1]),
@@ -196,9 +173,12 @@ elif page == "Compare periods":
             st.warning("One period has no observations for this metric; its mean and change remain unavailable.")
         st.download_button("Download comparison CSV", results.to_csv(index=False), "healthkit_comparison.csv", "text/csv")
 
+    else:
+        st.info("Select both dates for each period.")
+
 else:
-    st.subheader("The daily record")
-    st.caption("Blank cells mean no observation. A recorded zero is kept as zero. CSV export follows the same rule.")
+    st.subheader("Daily records")
+    st.caption("Blank = no record.")
     selected = st.multiselect("Measures to show", metrics, default=metrics, format_func=lambda m: METRICS[m][0])
     only_complete = st.checkbox("Show only days with all selected measures")
     shown = frame[selected].copy()
@@ -207,7 +187,7 @@ else:
     st.dataframe(shown.rename(columns={m: f"{METRICS[m][0]} ({METRICS[m][1]})" for m in selected}),
                  use_container_width=True)
     st.download_button("Download selected daily CSV", shown.to_csv(), "healthkit_daily.csv", "text/csv")
-    st.subheader("Data quality, at a glance")
+    st.subheader("Coverage by metric")
     quality = []
     for metric in metrics:
         idx = dataset.indexes[(person, metric)]
@@ -220,7 +200,7 @@ else:
     st.dataframe(pd.DataFrame(quality), hide_index=True, use_container_width=True)
     metric = st.selectbox("Rank changes in", metrics, format_func=lambda m: METRICS[m][0], key="rank_metric")
     ranking = unusual_days(dataset.indexes[(person, metric)], start, end)
-    st.caption("Change score compares each date with its preceding 14 calendar days, requiring 7 observed days. It is a descriptive ranking.")
+    st.caption("Baseline: prior 14 days, minimum 7 recorded.")
     if ranking:
         st.dataframe(pd.DataFrame(ranking).head(10), hide_index=True, use_container_width=True)
     else:
@@ -233,5 +213,3 @@ else:
         st.write("Apple imports select one source per metric to avoid double counting devices; partial overlaps within the same source may remain. Sleep bins end at local noon; DST elapsed-time corrections are not applied.")
         st.write("Public sample and uploaded data remain separate. No population health percentile or disease prediction is inferred.")
 
-st.divider()
-st.caption("HealthKit · Understand patterns, keep the context.  |  Public data: PMData, Thambawita et al. (2020), DOI 10.1145/3339825.3394926.")
