@@ -1,14 +1,18 @@
 # AI assistance log
 
-**Tool:** ChatGPT / Codex  
-**Project:** HealthKit, SI 507
+SI 507 · Tangxuan Zeng · ChatGPT/Codex
+
+## November 16–22, 2026
+
+I wrote two functions for displaying tables in Streamlit and built the Python data structures those functions used.
+
+## November 27, 2026
+
+I finished the charts and designed the Streamlit interface. This was the layout I started from when I later asked Codex to simplify the dashboard.
 
 ## December 1, 2026
 
-| Task | What I asked for or decided | How AI contributed |
-| --- | --- | --- |
-| Project scope | I brought the existing health.zwgandr.cn project and proposed a Streamlit dashboard for Apple Health exports. I chose to drop the chatbot API and keep the project small. | Codex reviewed the course requirements, identified PMData as a public sample, and prepared the capstone code and submission drafts. |
-| Python and data structures | I wanted to select a period and track several measurements in charts and tables. | Codex implemented the capstone importers, daily records, sorted date index, prefix sums, and a direct-scan test for the index. |
-| Interface | I asked to remove the taglines, fit the coverage label on one line, and make the modules selectable. | Codex revised the Streamlit layout and checked all three views in a local browser. |
-| Validation and deployment | I specified the repository name and the intended domain. | Codex ran the initial test suite (32 passed), fixed a reversed-time test fixture, and prepared deployment instructions. The revised navigation was browser-checked. Deployment to the domain was not verified. |
-| Documentation | I requested shorter submission documents. | Codex edited the README, specification, and this log. |
+- **Data.** I asked Codex to find a public wearable dataset so someone could try the app without uploading personal records. It found PMData and prepared the bundled Fitbit sample from participant p01.
+- **Uploads and analysis.** Codex implemented the Apple Health upload and analysis workflow, including XML and ZIP parsing, daily aggregation, and period comparisons. It also implemented the final date index using binary search and prefix sums. I chose to leave the proposed AI chatbot out of the app.
+- **UI revision.** I asked for shorter labels and a clearer way to switch views. Codex removed the taglines, shortened the coverage label to `Avg · 30/30 days`, and moved the three views into the main navigation.
+- **Checks and write-up.** Codex tested the index against a direct scan. The initial suite passed 32 tests, and all three views were checked in a browser after the navigation change. Codex also helped edit the README, specification, and submission materials and prepared deployment instructions.
