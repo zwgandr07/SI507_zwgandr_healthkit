@@ -1,0 +1,15 @@
+[Unit]
+Description=HealthKit Streamlit dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=www
+WorkingDirectory=/www/wwwroot/healthkit
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/www/wwwroot/healthkit/.venv/bin/python -m streamlit run streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+{
+  "dataset": "PMData",
+  "participant": "p01",
+  "source": "https://osf.io/vx4bk/",
+  "publication": "https://doi.org/10.1145/3339825.3394926",
+  "raw_samples_processed": 219447,
+  "daily_records": 606,
+  "date_start": "2019-11-01",
+  "date_end": "2020-03-31",
+  "files": [
+    {
+      "file": "steps.json",
+      "sha256": "24149da71e88fc8d1c058ba932f4bda8acc48821b596dbdb88fc7cd66075429b",
+      "bytes": 11203988,
+      "samples": 218836
+    },
+    {
+      "file": "sleep.json",
+      "sha256": "3e140bfcb86856861ca3a70c48fefaf50c3764d588e0c53afbf62ed1734846d8",
+      "bytes": 544294,
+      "samples": 155
+    },
+    {
+      "file": "resting_heart_rate.json",
+      "sha256": "f18937b69bc5501e2a0f9da5a063c40ec55112bcd346baa41f5974c3cb3ab86d",
+      "bytes": 18890,
+      "samples": 152
+    },
+    {
+      "file": "moderately_active_minutes.json",
+      "sha256": "376fbaca47512db45960d82c747835ae22fa4ba7740dd7e5ff200c542a1d89c7",
+      "bytes": 7891,
+      "samples": 152
+    },
+    {
+      "file": "very_active_minutes.json",
+      "sha256": "17af203cb94feec04a5feb817b4cfcd23f67b3435a30ea6d10146fad3c0a7227",
+      "bytes": 7911,
+      "samples": 152
+    }
+  ],
+  "csv_sha256": "f1a468cac0cadc5405387228bcf3c8e8bef049204c86a72a27370991e036f66d"
+}

@@ -1,0 +1,15 @@
+# Add these locations inside the EXISTING health.zwgandr.cn TLS server block.
+# Back up that configuration first. Keep any existing PHP /api/ locations.
+# Streamlit listens only on loopback. Existing SSL certificates stay in Nginx.
+location / {
+    proxy_pass http://127.0.0.1:8501;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 86400;
+    proxy_buffering off;
+    client_max_body_size 200m;
+}

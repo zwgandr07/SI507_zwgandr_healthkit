@@ -1,0 +1,38 @@
+[
+  {
+    "workload": "real PMData daily steps",
+    "records": 152,
+    "queries": 300,
+    "build_ms": 0.037,
+    "indexed_ms": 0.3984,
+    "scan_ms": 2.3888,
+    "query_speedup": 6.0
+  },
+  {
+    "workload": "synthetic scaling only",
+    "records": 1000,
+    "queries": 300,
+    "build_ms": 0.2154,
+    "indexed_ms": 0.2884,
+    "scan_ms": 12.7006,
+    "query_speedup": 44.04
+  },
+  {
+    "workload": "synthetic scaling only",
+    "records": 10000,
+    "queries": 300,
+    "build_ms": 2.3377,
+    "indexed_ms": 0.3402,
+    "scan_ms": 112.5221,
+    "query_speedup": 330.75
+  },
+  {
+    "workload": "synthetic scaling only",
+    "records": 100000,
+    "queries": 300,
+    "build_ms": 29.2027,
+    "indexed_ms": 0.6052,
+    "scan_ms": 1143.9531,
+    "query_speedup": 1890.21
+  }
+]
