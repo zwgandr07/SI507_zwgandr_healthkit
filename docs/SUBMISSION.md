@@ -4,7 +4,7 @@
 
 Due December 8, 2026, 11:59 PM (as stated in the assignment).
 
-Submit ONE file: `HealthKit_Checkin.pdf`.
+Submit ONE file: `submission_materials/HealthKit_Checkin.pdf`.
 It includes direction, target grade A, the real data link, algorithm decision,
 repository URL, actual terminal progress evidence, and the required confirmation.
 

@@ -96,6 +96,10 @@ See [SPEC.md](SPEC.md) and [docs/VALIDATION.md](docs/VALIDATION.md).
 
 ## Files and submission
 
+Ready-to-submit check-in: [HealthKit_Checkin.pdf](submission_materials/HealthKit_Checkin.pdf).
+Chinese handoff checklist: [HealthKit_Final_Submission_Guide.pdf](submission_materials/HealthKit_Final_Submission_Guide.pdf).
+The final recording must be made by the student; the provided script is preparation.
+
 | Location | Purpose |
 | --- | --- |
 | streamlit_app.py | The three-page interface |
