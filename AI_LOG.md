@@ -1,31 +1,14 @@
 # AI assistance log
 
-## 2026-12-01 — planning, implementation, and validation (America/New_York)
+**Tool:** ChatGPT / Codex  
+**Project:** HealthKit, SI 507
 
-Asked ChatGPT/Codex to read the SI 507 check-in, final-deliverable instructions,
-and complete original specification; assess public wearable data; and build a
-health dashboard for health.zwgandr.cn with the required course artifacts.
+## December 1, 2026
 
-Kept the use of genuine PMData records and Apple Health uploads, three Streamlit
-exploration modes, domain objects, and a sorted time index with a scan baseline.
-Changed the initial larger design after the user requested lower complexity and
-explicitly removed the AI API chat feature. The delivered scope has no runtime
-LLM calls, account system, disease prediction, or remote database dependency.
-
-The assistant authored the Python modules, UI styling, tests, scripts, README,
-SPEC, check-in draft, video script, and submission instructions. Kept code after
-automated validation and a browser layout inspection; this does not assert that
-the student has already reviewed or can explain every line. Tests led to fixing
-a reversed-time test fixture; data rebuilding was factored into an in-memory
-function so its result can be checked independently. Added explicit provenance,
-missing-day semantics, one-device selection, and sleep-overlap tests rather than
-claiming an exact reproduction of Apple's internal aggregation.
-
-Public raw data were downloaded from the original OSF project. The included
-sample is real p01 data; only test fixtures and labeled scaling workloads are
-synthetic. Dependency/network restrictions required local preparation of test
-dependencies. No personal health export, server secret, or AI API key is included.
-
-Before presenting, the student should review the index, importer contracts,
-test oracle, and limitations and record the required explanation in their own
-voice. Add a new dated entry for future model-assisted sessions.
+| Task | What I asked for or decided | How AI contributed |
+| --- | --- | --- |
+| Project scope | I brought the existing health.zwgandr.cn project and proposed a Streamlit dashboard for Apple Health exports. I chose to drop the chatbot API and keep the project small. | Codex reviewed the course requirements, identified PMData as a public sample, and prepared the capstone code and submission drafts. |
+| Python and data structures | I wanted to select a period and track several measurements in charts and tables. | Codex implemented the capstone importers, daily records, sorted date index, prefix sums, and a direct-scan test for the index. |
+| Interface | I asked to remove the taglines, fit the coverage label on one line, and make the modules selectable. | Codex revised the Streamlit layout and checked all three views in a local browser. |
+| Validation and deployment | I specified the repository name and the intended domain. | Codex ran the initial test suite (32 passed), fixed a reversed-time test fixture, and prepared deployment instructions. The revised navigation was browser-checked. Deployment to the domain was not verified. |
+| Documentation | I requested shorter submission documents. | Codex edited the README, specification, and this log. |
